@@ -3,7 +3,7 @@
 // 输出: 专注/休息 UI；分段落库经 SopStore，整卡归档经 PomodoroStore.finalizeSessionWithRecords。
 // 状态文件: 无（计时运行态由 TimerController 持久化；数据经两个 Store 落库）。
 // 调用方: TodayScreen（push）。
-// 已知坑: SopPickResult 区分「取消」(null) 与「自由专注」(isFree)；情况 A 直接关闭结算窗等同跳过并 discardCurrentSegment；_ending 防重入；所有 await 后使用 context 前必须 mounted；暂停态（pauseForSwitch 或冷启动恢复 paused）必须渲染专注页并提供「继续专注」，不能回落到待机态覆盖会话。
+// 已知坑: SopPickResult 区分「取消」(null) 与「自由专注」(isFree)；情况 A 直接关闭结算窗等同跳过并 discardCurrentSegment；_ending 防重入；所有 await 后使用 context 前必须 mounted；暂停态（pauseForSwitch 或冷启动恢复 paused）必须渲染专注页并提供「继续专注」，不能回落到待机态覆盖会话。休息提示语来自 RestPromptsService.loadForDisplay()，空列表回退默认；列表区域限高 220 并可滚动。
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +15,7 @@ import '../../models/sop.dart';
 import '../../providers/pomodoro_store.dart';
 import '../../providers/sop_store.dart';
 import '../../providers/timer_controller.dart';
+import '../../services/rest_prompts_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/format_utils.dart';
@@ -39,19 +40,12 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
   TimerController? _timer;
   TimerMode _focusMode = TimerMode.countdown;
   bool _ending = false;
-
-  static const _restSuggestions = [
-    '起身拉伸，活动肩颈与腰背',
-    '整理桌面，清空眼前杂物',
-    '倒杯水，补充水分',
-    '闭眼深呼吸 1 分钟',
-    '眺望远方，放松眼睛',
-    '简单洗漱，提神醒脑',
-  ];
+  List<String> _restPrompts = RestPromptsService.defaultPrompts;
 
   @override
   void initState() {
     super.initState();
+    _loadRestPrompts();
     final timer = context.read<TimerController>();
     _timer = timer;
     // 只负责 UI：自然到点后统一走 _endFocus 的情况 A/B/C 路由。
@@ -62,6 +56,12 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
       });
     };
     timer.onRestComplete = () => _showSnack('休息结束，开始新一轮专注吧');
+  }
+
+  Future<void> _loadRestPrompts() async {
+    final list = await RestPromptsService.loadForDisplay();
+    if (!mounted) return;
+    setState(() => _restPrompts = list);
   }
 
   @override
@@ -734,16 +734,27 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                     Text('放松建议',
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 12),
-                    ..._restSuggestions.map(
-                      (s) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.spa_outlined,
-                                size: 16, color: Colors.teal),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text(s)),
-                          ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 220),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _restPrompts
+                              .map(
+                                (s) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.spa_outlined,
+                                          size: 16, color: Colors.teal),
+                                      const SizedBox(width: 10),
+                                      Expanded(child: Text(s)),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              .toList(),
                         ),
                       ),
                     ),

@@ -1,3 +1,9 @@
+// 模块用途: 数据与设置页（Tab 4）：AI 诊断导出、全量番茄卡片导出、结构化备份/导入、分类/标签/休息提示语管理。
+// 输入: PomodoroStore / DatabaseHelper 数据、file_picker 选择文件、RestPromptsService 计数。
+// 输出: Markdown/JSON/DB 分享与导入；打开分类/标签/休息提示语管理弹层。
+// 状态文件: 无直接状态文件（业务数据落 SQLite，提示语落 SharedPreferences）。
+// 调用方: HomeScreen（底部第 4 个 Tab）。
+// 已知坑: 休息提示语计数需在弹层关闭后重新加载；不要修改 SQLite Schema，也不要把提示语纳入 JSON/DB 备份。
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -11,8 +17,11 @@ import '../../services/ai_report_generator.dart';
 import '../../services/export_service.dart';
 import '../../services/pomodoro_cards_export_generator.dart';
 import '../../services/pomodoro_import_service.dart';
+import '../../services/rest_prompts_service.dart';
 import '../../utils/format_utils.dart';
+import '../../utils/sheets.dart';
 import 'category_manage_sheet.dart';
+import 'rest_prompt_manage_sheet.dart';
 import 'tag_manage_sheet.dart';
 
 enum _RangePreset { today, week, custom }
@@ -30,6 +39,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   DateTime? _customStart;
   DateTime? _customEnd;
   bool _exportingAllCards = false;
+  int? _restPromptCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRestPromptCount();
+  }
+
+  Future<void> _loadRestPromptCount() async {
+    final list = await RestPromptsService.load();
+    if (!mounted) return;
+    setState(() => _restPromptCount = list.length);
+  }
 
   (DateTime, DateTime) get _range {
     final now = DateTime.now();
@@ -210,6 +232,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => const TagManageSheet(),
     );
+  }
+
+  Future<void> _openRestPromptManage() async {
+    await openSheet<void>(context, const RestPromptManageSheet());
+    if (!mounted) return;
+    await _loadRestPromptCount();
   }
 
   @override
@@ -413,6 +441,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('体感与认知状态标签的增删改'),
             trailing: const Icon(Icons.chevron_right),
             onTap: _openTagManage,
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.spa_outlined),
+            title: const Text('休息提示语管理'),
+            subtitle: Text(
+              _restPromptCount == null
+                  ? '休息计时页面按顺序展示的提示语'
+                  : '已配置 $_restPromptCount 条 · 可拖拽排序',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _openRestPromptManage,
           ),
         ],
       ),
