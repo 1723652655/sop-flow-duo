@@ -18,8 +18,16 @@ class ExportService {
     await Clipboard.setData(ClipboardData(text: text));
   }
 
-  static Future<void> shareMarkdown(String content, String dateLabel) async {
-    await _shareStringFile('番茄能量_$dateLabel.md', content, 'text/markdown');
+  static Future<void> shareMarkdown(
+    String content,
+    String dateLabel, {
+    String? fileName,
+  }) async {
+    await _shareStringFile(
+      fileName ?? '番茄能量_$dateLabel.md',
+      content,
+      'text/markdown',
+    );
   }
 
   static Future<void> shareJson(String json, String dateLabel) async {

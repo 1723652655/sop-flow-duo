@@ -4,9 +4,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../db/database_helper.dart';
+import '../../models/execution_record.dart';
 import '../../providers/pomodoro_store.dart';
 import '../../services/ai_report_generator.dart';
 import '../../services/export_service.dart';
+import '../../services/pomodoro_cards_export_generator.dart';
 import '../../services/pomodoro_import_service.dart';
 import '../../utils/format_utils.dart';
 import 'category_manage_sheet.dart';
@@ -26,6 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   _RangePreset _preset = _RangePreset.today;
   DateTime? _customStart;
   DateTime? _customEnd;
+  bool _exportingAllCards = false;
 
   (DateTime, DateTime) get _range {
     final now = DateTime.now();
@@ -118,6 +122,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
       json,
       ExportService.fileDateLabel(dateToStr(s), dateToStr(e)),
     );
+  }
+
+  Future<void> _exportAllPomodoroCards() async {
+    if (_exportingAllCards) return;
+    setState(() => _exportingAllCards = true);
+    try {
+      final db = DatabaseHelper.instance;
+      final sessions = await db.getAllSessions();
+      if (!mounted) return;
+      if (sessions.isEmpty) {
+        _showSnack('暂无番茄精力卡片可导出');
+        return;
+      }
+
+      final records = await db.getRecords();
+      final sops = await db.getSops();
+      final recordsBySessionId = <String, List<ExecutionRecord>>{};
+      for (final r in records) {
+        final sid = r.sessionId;
+        if (sid == null) continue;
+        recordsBySessionId.putIfAbsent(sid, () => <ExecutionRecord>[]).add(r);
+      }
+      final sopTitles = <String, String>{for (final s in sops) s.id: s.title};
+
+      final now = DateTime.now();
+      final dateLabel = dateToStr(now);
+      final markdown = PomodoroCardsExportGenerator.generate(
+        sessions: sessions,
+        recordsBySessionId: recordsBySessionId,
+        sopTitles: sopTitles,
+        exportedAt: now,
+      );
+      await ExportService.shareMarkdown(
+        markdown,
+        dateLabel,
+        fileName:
+            'pomodoro_cards_all_${dateLabel.replaceAll('-', '')}.md',
+      );
+    } catch (e) {
+      _showSnack('导出失败：$e');
+    } finally {
+      if (mounted) setState(() => _exportingAllCards = false);
+    }
   }
 
   Future<void> _importPomodoroDb() async {
@@ -249,6 +296,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _exportingAllCards ? null : _exportAllPomodoroCards,
+              icon: _exportingAllCards
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.description_outlined, size: 18),
+              label: Text(
+                _exportingAllCards
+                    ? '正在导出番茄精力卡片…'
+                    : '一键导出所有番茄精力卡片（Markdown）',
+              ),
             ),
           ],
         ),

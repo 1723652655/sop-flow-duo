@@ -6,7 +6,7 @@
 - **当前活跃项目** = `D:\Document\agent2\sop_flow\`：数据库 `sop_flow.db`、Schema v6（8 张表，v6 新增 `sops.is_daily`）、底部 4 Tab（执行舱 / SOP 库 / 双维看板 / 数据与设置）。
 - **权威交接文档** = `sop_flow/AGENTS.md`（改代码前先读；含架构、Schema、耦合点、构建环境适配与红线）。
 
-> 本索引覆盖 `sop_flow/lib/**/*.dart`（52 个）与 `sop_flow/test/*.dart`（8 个），共 **60** 个 Dart 文件；路径均相对项目根目录。不含 `build/`。
+> 本索引覆盖 `sop_flow/lib/**/*.dart`（53 个）与 `sop_flow/test/*.dart`（9 个），共 **62** 个 Dart 文件；路径均相对项目根目录。不含 `build/`。
 
 ## 入口与装配
 
@@ -52,7 +52,7 @@
 | sop_flow/lib/screens/today_screen.dart | `TodayScreen` 执行舱（Tab 1）：`_FocusLaunchCard` 番茄钟入口、`_OverviewBar` / `_OverviewCard` 概览（「今日待执行」与列表同用 `todaySops`）、今日 SOP 列表 `_TodaySopCard`；每日执行 SOP 当天打卡后从列表隐藏，次日自动回归。 | HomeScreen |
 | sop_flow/lib/screens/library_screen.dart | `LibraryScreen` SOP 库（Tab 2）：搜索 / 分类 / 类型 / 仅待闭环过滤、`SopDetailScreen` 跳转、新建 SOP、SOP 侧分类管理、长按多选批量删除；内部 `_LibraryItem` / `_OpenCountBadge` / `_TypeChip` / `_TypeFilter`。 | HomeScreen |
 | sop_flow/lib/screens/dashboard_screen.dart | `DashboardScreen` 双维看板壳（Tab 3）：`SegmentedButton` 在「精力·番茄」`BoardScreen` 与「问题·复盘」`ReviewScreen` 间切换。 | HomeScreen |
-| sop_flow/lib/screens/settings/settings_screen.dart | `SettingsScreen` 数据与设置（Tab 4）：AI 诊断 Markdown 导出（`_RangePreset` 今日/本周/自定义区间）、结构化 JSON 备份、Markdown/JSON/DB 分享、番茄 `.db`/`.json` 导入、分类与标签管理入口。 | HomeScreen |
+| sop_flow/lib/screens/settings/settings_screen.dart | `SettingsScreen` 数据与设置（Tab 4）：AI 诊断 Markdown 导出（`_RangePreset` 今日/本周/自定义区间）、全量番茄精力卡片一键 Markdown 导出（不受区间筛选影响，含关联执行记录）、结构化 JSON 备份、Markdown/JSON/DB 分享、番茄 `.db`/`.json` 导入、分类与标签管理入口。 | HomeScreen |
 | sop_flow/lib/screens/sop_detail_screen.dart | `SopDetailScreen` SOP 独立看板：四宫格指标（`_ModuleA`）、「每日执行」开关 `_DailyExecutionCard`（调 `setDailyExecution`，不升版本）、近 12 次 `ScoreChart`、待闭环问题（`去闭环` + 次要`忽略`入口）、标准正文 `_StepContent` + 底部打卡。 | LibraryScreen、TodayScreen、ReviewDetailScreen |
 | sop_flow/lib/screens/record_detail_screen.dart | `RecordDetailScreen` 单次执行记录详情：精确时间 / 版本 / 完成质量 / 精力·舒适度 / 体感标签 / 时长 / 备注 / 衍生问题 `_IssueRow`（按 open/resolved/ignored 分别渲染）/ 关联复盘跳转；历史记录缺失新字段时自动隐藏对应区块。 | HistorySheets（RecordsSheet） |
 | sop_flow/lib/screens/review_detail_screen.dart | `ReviewDetailScreen` 复盘全文：沉浸阅读、编辑/删除、跳所属 SOP、展示关联执行评分。 | ReviewScreen、RecordDetailScreen、HistorySheets（NotesSheet） |
@@ -75,7 +75,8 @@
 |---|---|---|
 | sop_flow/lib/services/pomodoro_import_service.dart | `ImportResult` 计数 + `PomodoroImportService.importDb` / `importJson`：把旧番茄能量导出的 `.db` / `.json` 合并进当前库（categories 按 name 对齐、custom_tags 合并计数与最近使用、sessions 按主键 replace），单事务执行并广播分类变更。 | SettingsScreen |
 | sop_flow/lib/services/ai_report_generator.dart | `AiReportGenerator.generateDay` / `generateRange`：把番茄会话拼成 Markdown 诊断日志（概览、时间线、高频标签、AI Prompt）。 | SettingsScreen |
-| sop_flow/lib/services/export_service.dart | `ExportService`：`copyToClipboard`、`shareMarkdown` / `shareJson` / `shareDb` 文件分享、`buildExportJson` 结构化备份、`fileDateLabel`。 | SettingsScreen |
+| sop_flow/lib/services/pomodoro_cards_export_generator.dart | `PomodoroCardsExportGenerator.generate`：全量 Session（6 字段白名单）+ 1:N 执行记录（按 `executed_at ASC, id ASC`）拼装 Markdown；缺失 SOP 回退 `[已删除 SOP]`，多行备注用引用块，空数据输出合法空文档。 | SettingsScreen |
+| sop_flow/lib/services/export_service.dart | `ExportService`：`copyToClipboard`、`shareMarkdown(content, dateLabel, {fileName})`（fileName 为空时沿用 `番茄能量_日期.md`）/ `shareJson` / `shareDb` 文件分享、`buildExportJson` 结构化备份、`fileDateLabel`。 | SettingsScreen |
 | sop_flow/lib/services/notification_service.dart | `NotificationService` 单例：Android/iOS 通知渠道、时区库 + 定时通知、到点长震动，桌面端静默跳过；`init` / `scheduleFocusComplete` / `cancelAll` / `vibrate`。 | TimerController |
 
 ## sheets
@@ -110,5 +111,6 @@
 | sop_flow/test/regression_test.dart | 7 个用例：未分类兜底幂等与删除归入、打卡事务失败回滚/成功同事务、并发初始化同一连接、TimerController 自动落库。 | `flutter test` |
 | sop_flow/test/category_sync_test.dart | 4 个用例：SOP 新增分类番茄侧可见、番茄删分类 SOP 刷新且引用归未分类、改名/改色双向同步、未分类两侧均不可删。 | `flutter test` |
 | sop_flow/test/session_records_test.dart | 6 个用例：单 Session 多条记录乱序写入后按 executedAt 升序查询、整卡均值聚合覆盖手动值、records 传空时回查数据库聚合、纯自由专注手动分值、无记录缺 energyScore 抛错、二次编辑记录后 SOP 均分与 Session 聚合双向同步。 | flutter test |
+| sop_flow/test/pomodoro_cards_export_generator_test.dart | 8 个用例：空数据、纯自由专注白名单、记录排序（同时间戳 id 兜底）、已删除 SOP 回退、执行记录全字段与标签极性、可空字段、多行备注引用块、内存库全量聚合且 Schema 仍 v6。 | `flutter test` |
 | sop_flow/test/timer_modes_test.dart | 8 个用例：倒计时走表、正计时累加且不自动结束、`pauseForSwitch` 暂停期间不累计、`resumeAfterSwitch` 切换 SOP 并重置段落、`discardCurrentSegment` 只扣未完成段落、`activeSessionId` / `markSegmentSettled` 去重累计、自然归零进入 `pendingSettlement` 且旧 `autoSettle` 兼容、回调后绑定补触发。 | flutter test |
 | sop_flow/test/focus_timer_duration_test.dart | 3 个 widget 用例：待机页手选 25 分钟后选择分类默认 40 的 SOP，`plannedDurationMin` 仍为 25 且 `Category.defaultDurationMin` 保留 40；自由专注仍为 25；正计时模式 `durationMin` 为 0。 | flutter test |
