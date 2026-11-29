@@ -30,7 +30,7 @@
 | AiReportGenerator 测试 | 待办 | `sop_flow/test/`（新建 `ai_report_generator_test.dart`），被测 `sop_flow/lib/services/ai_report_generator.dart` |
 | Widget / 集成测试 | 待办 | `sop_flow/test/`（新建 `widget_test.dart` / `integration_test/`） |
 | （可选）`sessions.category_id` 实体列迁移 | 待办 | `sop_flow/lib/db/database_helper.dart`（当前 schema 已到 v6，若做需 v6→v7 增量补列），`sop_flow/lib/models/session.dart` |
-| Dart 文件 5 字段头注释（check_context.py 自检项） | 待办 | `sop_flow/lib/**/*.dart` + `sop_flow/test/*.dart`（INDEX 共 59 个）；check_context 2026-11-19 扫描缺失 38 个（新增的 session_sync.dart / session_records_test.dart / timer_modes_test.dart / sop_picker_sheet.dart 已带头注释）；每文件顶部需含 `输入:` / `输出:` / `状态文件:` / `调用方:` / `已知坑:` 五个字段 |
+| Dart 文件 5 字段头注释（check_context.py 自检项） | 待办 | `sop_flow/lib/**/*.dart` + `sop_flow/test/*.dart`（INDEX 共 60 个）；check_context 2026-11-19 扫描缺失 38 个（新增的 session_sync.dart / session_records_test.dart / timer_modes_test.dart / sop_picker_sheet.dart 已带头注释）；每文件顶部需含 `输入:` / `输出:` / `状态文件:` / `调用方:` / `已知坑:` 五个字段 |
 
 ## 2. 下一步
 
@@ -68,7 +68,7 @@ cd /d/Document/agent2/sop_flow && flutter build apk --release --split-per-abi &&
 
 - 当前 schema 已升到 v6（`sops.is_daily`），若要做该列需提 `currentDbVersion = 7`，在 `onUpgrade` 中 `if (oldVersion < 7)` 独立 try/catch 执行 `ALTER TABLE sessions ADD COLUMN category_id TEXT`，随后按 `category_name` 回填已有行；保持幂等，禁止 drop/重建。
 
-5. 补 5 字段头注释（check_context 2026-11-19 扫描缺失 38 个；INDEX 共 59 个 Dart 文件）后重跑自检：
+5. 补 5 字段头注释（check_context 2026-11-19 扫描缺失 38 个；INDEX 共 60 个 Dart 文件）后重跑自检：
 ```bash
 py -3 "$HOME/.claude/skills/project-context/check_context.py" --root "D:/Document/agent2"
 ```
