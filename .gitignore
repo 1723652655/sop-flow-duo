@@ -1,0 +1,68 @@
+# ===== 仓库范围：只跟踪 sop_flow/ 与当前项目文档 =====
+# 根目录旧版「番茄能量」工程（已废弃）不纳入版本控制
+/android/
+/ios/
+/windows/
+/lib/
+/test/
+/build/
+/pubspec.yaml
+/pubspec.lock
+/analysis_options.yaml
+/pomodoro_energy.iml
+/.metadata
+/.dart_tool/
+/.flutter-plugins-dependencies
+/.idea/
+/.claude/
+/README.md
+/DEVELOPMENT_NOTES.md
+/analyze_cost.py
+/session-report-*.html
+/release/
+
+# ===== Flutter / Dart 生成物 =====
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/.pub-cache/
+**/.pub/
+**/coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+**/ios/.symlinks/
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+*.iml
+.idea/
+.vscode/
+
+# ===== 签名与本地配置（严禁提交）=====
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.env
+**/local.properties
+
+# ===== 本地数据库（用户数据）=====
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+!sop_flow/test/fixtures/**/*.db
+!sop_flow/test/fixtures/**/*.sqlite
+
+# ===== 系统 / 杂项 =====
+.DS_Store
+Thumbs.db
+*.log
