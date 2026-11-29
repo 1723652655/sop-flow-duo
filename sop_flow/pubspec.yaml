@@ -2,7 +2,7 @@ name: sop_flow
 description: "SOP Flow —— 本地优先的 SOP（标准作业程序）闭环管理系统。"
 publish_to: 'none'
 
-version: 1.1.0+3
+version: 1.2.0+4
 
 environment:
   sdk: ^3.13.7

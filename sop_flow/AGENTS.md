@@ -310,13 +310,14 @@ flutter build apk --release
 
 ### 测试与产物
 - 71 个单元测试全部通过：`models_test` 12、`store_test` 10、`v4_test` 6、`regression_test` 7、`category_sync_test` 4、`session_records_test` 6、`timer_modes_test` 8、`focus_timer_duration_test` 3、`pomodoro_cards_export_generator_test` 8、rest_prompts_service_test 7。
-- 版本：`version: 1.1.0+3`（versionName 1.1.0；分 ABI versionCode：armeabi-v7a 1003 / arm64-v8a 2003 / x86_64 4003）。
+- 版本：`version: 1.2.0+4`（versionName 1.2.0；分 ABI versionCode：armeabi-v7a 1004 / arm64-v8a 2004 / x86_64 4004）。
 - 2026-11-19 产出分 ABI release APK（release 沿用 debug 签名；`apksigner 36.0.0` 校验三包均 Verifies，仅启用 v2 方案，签名者 `CN=Android Debug`，证书 SHA-256 `3894110c06cc5a8d7d6ef4c786348581114032b0d4058df02310c3e9f03dbe31`）：
   - `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`（19,874,924 B，versionName 1.1.0 / versionCode 2003，手机首选）
   - `build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk`（17,376,200 B，versionCode 1003）
   - `build/app/outputs/flutter-apk/app-x86_64-release.apk`（21,431,920 B，versionCode 4003）
   - versionCode 含 Flutter 分 ABI 偏移（+2000/+1000/+4000）。
   - 归档安装包（各附同名 `.apk.sha1`，41 字节仅 40 位小写十六进制）：`D:\Document\agent2\release\SopFlow-二合一-v1.1.0+3-arm64-v8a.apk`（SHA1 `5b945bcff5cbce701b4cd9e26144d1e95090a01c`）、`D:\Document\agent2\release\SopFlow-二合一-v1.1.0+3-armeabi-v7a.apk`（SHA1 `54e08a2ea78655e95b3d0381794a848cc73df3a6`）、`D:\Document\agent2\release\SopFlow-二合一-v1.1.0+3-x86_64.apk`（SHA1 `b29ace8d3b36b9df9d2764846cacd61bce6a7a98`）。旧版 v1.0.1+2 三包仍保留在 `D:\Document\agent2\release\`。
+- 2026-11-29 产出 v1.2.0+4 分 ABI release APK（release 沿用 debug 签名；apksigner 36.0.0 三包均 Verifies，仅 v2，`CN=Android Debug`，证书 SHA-256 `3894110c06cc5a8d7d6ef4c786348581114032b0d4058df02310c3e9f03dbe31`）：arm64-v8a 19,940,496 B / SHA1 `2468b60537a23b1018a8318221492e6ece7ef8a0`、armeabi-v7a 17,474,540 B / SHA1 `2be9d123b503d547780e94d95a8e5605fe868cc8`、x86_64 21,497,492 B / SHA1 `be124d7f20e51bf89ca248fee24aa3a42f9aeae4`；归档于 `D:\Document\agent2\release\`，各附同名 41 字节 `.apk.sha1`。
 
 ### 测试覆盖缺口
 - 仍缺：PomodoroImportService、NotificationService、ExportService（分享文件行为）/ AiReportGenerator、Widget / 集成测试；全量卡片 Markdown 生成器已由 `pomodoro_cards_export_generator_test` 覆盖。
