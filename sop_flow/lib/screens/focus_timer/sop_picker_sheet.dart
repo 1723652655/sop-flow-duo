@@ -54,7 +54,9 @@ class _SopPickerSheetState extends State<SopPickerSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset + 20),
-      child: Column(
+      // 透明 Material 作为 ListTile 最近的 Material，承载 ink splash；
+      // 放在 DecoratedBox 内部，避免 debug 断言 "ListTile ... may be invisible"。
+      child: Material(type: MaterialType.transparency, child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -123,7 +125,7 @@ class _SopPickerSheetState extends State<SopPickerSheet> {
                       ),
           ),
         ],
-      ),
+      )),
     );
   }
 

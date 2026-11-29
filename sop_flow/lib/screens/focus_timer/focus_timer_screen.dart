@@ -306,14 +306,13 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
           break;
         }
       }
-      final baseDuration = cat?.defaultDurationMin ?? _durationMin;
-      durationMin =
-          _focusMode == TimerMode.countdown ? baseDuration : 0;
+      // 倒计时始终使用待机页手选的时长；正计时为 0。分类默认时长不再覆盖用户选择。
+      durationMin = _focusMode == TimerMode.countdown ? _durationMin : 0;
       category = Category(
         id: cat?.id ?? '',
         name: sop.category,
         colorHex: cat?.colorHex ?? '#3B82F6',
-        defaultDurationMin: baseDuration,
+        defaultDurationMin: cat?.defaultDurationMin ?? _durationMin,
       );
     } else {
       durationMin = _focusMode == TimerMode.countdown ? _durationMin : 0;
