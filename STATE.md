@@ -2,7 +2,7 @@
 
 ## 0. 一句话现状
 
-二合一 App 已收口：SOP 闭环与番茄能量全功能可用，并新增「每日执行」开关与当天打卡后执行舱隐藏；53 个单元测试全绿（DB Schema v6），已支持一个 Session 挂载 0..N 条执行记录（1:N 主从）与整卡精力/舒适度自动聚合；TimerController 已支持倒计时/正计时双模式与任务切换暂停冻结（暂停等待不计入有效专注时长），2026-11-19 已重新产出分 ABI（arm64-v8a / armeabi-v7a / x86_64）release APK，版本 1.1.0+3（versionCode 1003/2003/4003），三包 apksigner 校验通过，仅剩正式签名替换与测试补齐两项收尾工作；专注计时 UI 已落地三阶段（倒计时/正计时启动、自由专注与多任务热切换、A/B/C 结束结算）；看板卡片已极简化（日期/时段/总时长/聚合精力·舒适度 + SOP 序列，明细改手风琴展开并支持记录级二次编辑）。最新安装包见 `D:\Document\agent2\release\`。
+二合一 App 已收口：SOP 闭环与番茄能量全功能可用，并新增「每日执行」开关与当天打卡后执行舱隐藏；56 个单元测试全绿（DB Schema v6），已支持一个 Session 挂载 0..N 条执行记录（1:N 主从）与整卡精力/舒适度自动聚合；TimerController 已支持倒计时/正计时双模式与任务切换暂停冻结（暂停等待不计入有效专注时长），2026-11-19 已重新产出分 ABI（arm64-v8a / armeabi-v7a / x86_64）release APK，版本 1.1.0+3（versionCode 1003/2003/4003），三包 apksigner 校验通过，仅剩正式签名替换与测试补齐两项收尾工作；专注计时 UI 已落地三阶段（倒计时/正计时启动、自由专注与多任务热切换、A/B/C 结束结算）；看板卡片已极简化（日期/时段/总时长/聚合精力·舒适度 + SOP 序列，明细改手风琴展开并支持记录级二次编辑）。最新安装包见 `D:\Document\agent2\release\`。
 
 ## 1. 进度表
 
@@ -16,10 +16,11 @@
 | 待闭环问题「忽略」能力 | 完成 | `sop_flow/lib/models/issue.dart`、`sop_flow/lib/providers/sop_store.dart`、`sop_flow/lib/screens/review_screen.dart`、`sop_flow/lib/screens/sop_detail_screen.dart`、`sop_flow/lib/screens/record_detail_screen.dart`、`sop_flow/lib/widgets/common.dart` |
 | SOP 执行记录对齐番茄结算形态 | 完成 | `sop_flow/lib/screens/focus_timer/settle_sheet.dart`（抽出 `SettleForm` 公共表单 + 体感标签）、`sop_flow/lib/sheets/quick_execute_sheet.dart`（复用表单）、`sop_flow/lib/models/execution_record.dart`（energyScore / comfortScore / tagsSnapshot）、`sop_flow/lib/db/database_helper.dart`（Schema v4→v5）、`sop_flow/lib/providers/sop_store.dart`、`pomodoro_store.dart`、`focus_timer_screen.dart`、`board/board_screen.dart`、`record_detail_screen.dart` |
 | SOP 每日执行开关 + 当日完成后执行舱隐藏 | 完成 | `sop_flow/lib/models/sop.dart`（`isDaily`，旧行默认 false）、`sop_flow/lib/db/database_helper.dart`（Schema v5→v6，`sops.is_daily` 单列 try/catch）、`sop_flow/lib/providers/sop_store.dart`（`todaySops` / `isExecutedToday` / `dueTodayCount` 同源 / `setDailyExecution`）、`sop_flow/lib/screens/today_screen.dart`（当日已执行过滤）、`sop_flow/lib/screens/sop_detail_screen.dart`（每日执行开关）、`sop_flow/lib/sheets/new_sop_sheet.dart`（新建时开关） |
-| 单元测试 53/53 | 完成 | `sop_flow/test/models_test.dart`（12）、`store_test.dart`（10，新增每日执行 3 例 + 序列化 1 例）、`v4_test.dart`（6，新增 5→6 迁移 1 例）、`regression_test.dart`（7）、`category_sync_test.dart`（4）、`session_records_test.dart`（6）、`timer_modes_test.dart`（8） |
+| 单元测试 56/56 | 完成 | `sop_flow/test/models_test.dart`（12）、`store_test.dart`（10，新增每日执行 3 例 + 序列化 1 例）、`v4_test.dart`（6，新增 5→6 迁移 1 例）、`regression_test.dart`（7）、`category_sync_test.dart`（4）、`session_records_test.dart`（6）、`timer_modes_test.dart`（8）、`focus_timer_duration_test.dart`（3） |
 | Session 1:N 主从关联与整卡聚合联动 | 完成 | `sop_flow/lib/providers/session_sync.dart`、`sop_flow/lib/db/database_helper.dart`（getRecordsBySessionId / getSessionById / upsertSession / recalculateSessionAggregate）、`sop_flow/lib/providers/sop_store.dart`（recordsBySessionId / recordExecution 扩展 / updateRecord 联动）、`sop_flow/lib/providers/pomodoro_store.dart`（finalizeSessionWithRecords / recalculateSessionAggregate）、`sop_flow/test/session_records_test.dart` |
 | TimerController 双模式 + 暂停冻结 + 自然到点待结算 | 完成 | `sop_flow/lib/providers/timer_controller.dart`、`sop_flow/lib/app.dart`、`sop_flow/test/timer_modes_test.dart` |
 | 专注计时三阶段 UI（双模式启动 / 热切换 / A·B·C 结算） | 完成 | sop_flow/lib/screens/focus_timer/focus_timer_screen.dart、sop_picker_sheet.dart、settle_sheet.dart |
+| 番茄钟选 SOP 后沿用待机页手选时长 | 完成 | sop_flow/lib/screens/focus_timer/focus_timer_screen.dart（_start 倒计时用 _durationMin，Category 保留分类默认值）、sop_flow/lib/screens/focus_timer/sop_picker_sheet.dart（透明 Material 修 ListTile ink debug 断言）、sop_flow/test/focus_timer_duration_test.dart |
 | 看板卡片极简 + 手风琴明细 + 记录级二次编辑 | 完成 | sop_flow/lib/screens/board/board_screen.dart、sop_flow/lib/screens/board/session_card.dart |
 | release APK 分 ABI 产物 | 完成 | 最新 v1.1.0+3 已整理到 `D:\Document\agent2\release\`：`SopFlow-二合一-v1.1.0+3-arm64-v8a.apk`（19,874,924 B，SHA1 `5b945bcff5cbce701b4cd9e26144d1e95090a01c`）、`SopFlow-二合一-v1.1.0+3-armeabi-v7a.apk`（17,376,200 B，SHA1 `54e08a2ea78655e95b3d0381794a848cc73df3a6`）、`SopFlow-二合一-v1.1.0+3-x86_64.apk`（21,431,920 B，SHA1 `b29ace8d3b36b9df9d2764846cacd61bce6a7a98`），各附同名 `.apk.sha1`；`apksigner verify` 三包均 Verifies（v2 签名，签名者 `CN=Android Debug`，证书 SHA-256 `3894110c06cc5a8d7d6ef4c786348581114032b0d4058df02310c3e9f03dbe31`），versionName 1.1.0 / versionCode 1003·2003·4003；旧的 v1.0.1+2 三包仍保留；源出包位置：`sop_flow/build/app/outputs/flutter-apk/app-{arm64-v8a,armeabi-v7a,x86_64}-release.apk` |
 | 正式签名替换 | 待办 | `sop_flow/android/app/build.gradle.kts`（`buildTypes.release.signingConfig` 当前为 `debug`） |
@@ -33,7 +34,7 @@
 
 ## 2. 下一步
 
-0. **收尾优先项：正式签名替换**。功能开发已告一段落（Schema v6、53 测试全绿），剩余待办中正式签名是上架前唯一硬阻塞；按下面第 2 步落地 release keystore 并验证 `apksigner`，之后按第 3 步优先补 `PomodoroImportService` / `NotificationService` 测试。
+0. **收尾优先项：正式签名替换**。功能开发已告一段落（Schema v6、56 测试全绿），剩余待办中正式签名是上架前唯一硬阻塞；按下面第 2 步落地 release keystore 并验证 `apksigner`，之后按第 3 步优先补 `PomodoroImportService` / `NotificationService` 测试。
 
 1. 回归基线（每次改动前先跑）：
 
@@ -71,7 +72,7 @@ cd /d/Document/agent2/sop_flow && flutter build apk --release --split-per-abi &&
 ```bash
 py -3 "$HOME/.claude/skills/project-context/check_context.py" --root "D:/Document/agent2"
 ```
-注意：工程不是 git 仓库，批量改前先备份或分批实施。
+注意：工程已是 git 仓库，仅跟踪 `sop_flow/`、`STATE.md`、`INDEX.md`；批量改前先提交或分批实施，每次任务完成后同步更新文档并推送到 GitHub。
 
 ## 3. 踩坑记录
 
@@ -100,6 +101,7 @@ py -3 "$HOME/.claude/skills/project-context/check_context.py" --root "D:/Documen
 | 中途明确选「自由专注」却仍保持原 SOP 绑定 | `picked?.sop ?? prevSop` 把 null（取消）与 free（sop == null）合并 | 先判 `picked == null` 才回退 prevSop；其余一律 `resumeAfterSwitch(picked.sop)` |
 | pauseForSwitch 后页面回落到待机态，或冷启动恢复 paused 丢失当前专注 | build 只判断 isFocusing | build 将 paused 视为专注态并渲染专注页，提供「继续专注」按钮调用 resumeAfterSwitch(当前 SOP) |
 | 看板记录级编辑清空复盘备注后仍显示旧备注 | `ExecutionRecord.copyWith` 对 `note` 用 `note ?? this.note`，传 null 会被当成「不修改」，无法把备注置回 null | 记录级编辑必须重建完整 `ExecutionRecord` 实体（逐字段显式赋值，`trimmed.isEmpty ? null : trimmed`），再交 `SopStore.updateRecord`；不要用 copyWith 清空可空字段 |
+| 选完 SOP 启动番茄钟，待机页手选的时长被重置为分类默认 40 分钟 | \_start() 用 cat?.defaultDurationMin ?? \_durationMin 优先取分类默认时长 | 倒计时统一使用待机页的 _durationMin，分类默认时长只写入 Category 元数据；新增 focus_timer_duration_test 回归覆盖 |
 
 ## 4. 更新日志
 
@@ -115,3 +117,4 @@ py -3 "$HOME/.claude/skills/project-context/check_context.py" --root "D:/Documen
 - 2026-11-19：TimerController 升级为倒计时/正计时双模式 + 暂停等待冻结。新增 TimerMode 与 TimerPhase.paused；改为 totalElapsedSec / segmentElapsedSec 双计时（暂停期间与被丢弃段落不计入）；pauseForSwitch 冻结、resumeAfterSwitch 重置段落并切换 SOP（null 为自由专注）；启动预生成 activeSessionId，markSegmentSettled 去重累计、discardCurrentSegment 只扣当前段落；自然归零冻结计时并置 pendingSettlement + onNaturalFocusComplete，正计时不调度通知也不自动结束；SharedPreferences 持久化与冷启动恢复兼容旧数据。app.dart 的 _FocusAutoSettleBinder 不再直接落库，结算交由专注页/全局弹窗分流（旧 autoSettle 仅保留测试兼容）。新增 test/timer_modes_test.dart 8 例；flutter analyze 0 issues，flutter test 53/53 通过。
 - 2026-11-19：看板卡片重构为极简 + 手风琴 + 记录级二次编辑。`session_card.dart` 改为 StatefulWidget：顶端仅保留日期（`dateToCn`）/起止时间/总有效时长/聚合精力与舒适度，删除 `_CategoryBadge`、`_TagBadge` 与会话级标签展示；下方按执行顺序用 Wrap 渲染 SOP 名称胶囊（无记录显示「自由专注」并展示整卡备注），点击卡片以 `AnimatedSize`（220ms easeInOut）+ `ClipRect` 展开 `ExecutionRecord` 明细（时长/完成质量或评分/精力·舒适度/只读极性标签/分段复盘），记录行独立 InkWell 不冒泡，右侧 `AnimatedRotation` chevron，底部「共 N 段」。`board_screen.dart` 为每张卡注入 `recordsBySessionId` / `sopTitleOf` / `onRecordTap` / `onFreeEdit`，新增 `_onRecordEdit` 复用 `SettleSheet`（标题「编辑执行记录」）并重建完整 `ExecutionRecord` 后 `SopStore.updateRecord`（问题非空时 `addIssue`），不再二次 `updateSession`。删除死代码 `lib/screens/board/tag_filter_sheet.dart` 及 `_onTagTap` / 标签筛选入口。`flutter analyze` 0 issues，`flutter test` 53/53 通过。
 - 2026-11-19：版本号递增并重新出包。`pubspec.yaml` 由 `1.0.1+2` 改为 `1.1.0+3`（未动 hooks / android 构建配置）。回归基线：`flutter pub get` 成功、`flutter analyze` 0 issues、`flutter test` 53/53 通过。`flutter build apk --release --split-per-abi` 成功（Gradle assembleRelease 192s），versionName `1.1.0`，versionCode armeabi-v7a=`1003` / arm64-v8a=`2003` / x86_64=`4003`，applicationId `com.sopflow.sop_flow`，minSdk 24 / targetSdk 36。`apksigner 36.0.0` 校验三包均 Verifies（仅启用 v2 签名；v1/v3/v4 为 false），签名者 `C=US, O=Android, CN=Android Debug`，证书 SHA-256 `3894110c06cc5a8d7d6ef4c786348581114032b0d4058df02310c3e9f03dbe31`。归档到 `D:\Document\agent2\release\`：`SopFlow-二合一-v1.1.0+3-arm64-v8a.apk`（19,874,924 B，SHA1 `5b945bcff5cbce701b4cd9e26144d1e95090a01c`）、`SopFlow-二合一-v1.1.0+3-armeabi-v7a.apk`（17,376,200 B，SHA1 `54e08a2ea78655e95b3d0381794a848cc73df3a6`）、`SopFlow-二合一-v1.1.0+3-x86_64.apk`（21,431,920 B，SHA1 `b29ace8d3b36b9df9d2764846cacd61bce6a7a98`），各附同名 `.apk.sha1`（41 字节，仅 40 位小写十六进制，sha1sum 复核一致）。同包名同 debug 证书可覆盖安装，DB 走 Schema v6 `onUpgrade` 非破坏性兼容。
+- 2026-11-29：修复番茄钟选 SOP 后时长被分类默认值覆盖。`_start()` 倒计时统一使用待机页手选的 `_durationMin`（正计时仍为 0），`Category.defaultDurationMin` 保留 `cat?.defaultDurationMin ?? _durationMin` 的元数据语义；全局确认仅此一处 `TimerController.start()` 启动入口。`SopPickerSheet` 外层增加透明 `Material`，消除 ListTile ink 的 debug 断言（测试触发）。新增 `test/focus_timer_duration_test.dart` 3 个 widget 用例（SOP 25 分钟 / 自由专注 25 分钟 / 正计时 0）。`flutter test` 56/56 通过，`flutter analyze` No issues found。

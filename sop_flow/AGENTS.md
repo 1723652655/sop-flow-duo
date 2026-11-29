@@ -44,7 +44,7 @@ sop_flow/
 │   ├── screens/                  # 页面（board/ focus_timer/ settings/ 子目录）
 │   ├── sheets/                   # SOP 侧 BottomSheet 集合
 │   ├── theme/ utils/             # 深色主题 / 颜色 / 格式化
-└── test/                         # models_test(12)+store_test(10)+v4_test(6)+regression_test(7)+category_sync_test(4)+session_records_test(6)+timer_modes_test(8) = 53
+└── test/                         # models_test(12)+store_test(10)+v4_test(6)+regression_test(7)+category_sync_test(4)+session_records_test(6)+timer_modes_test(8)+focus_timer_duration_test(3) = 56
 ```
 
 ## 4. 数据库 Schema（8 张表，无外键，全部软关联）
@@ -286,7 +286,8 @@ flutter build apk --release
 - 番茄能量完整（计时 / 结算 / 看板 / 精力曲线 / AI 导出）
 - 番茄数据导入（db/json）
 - SOP↔番茄桥接与两套分类统一已收口（见下）
-- 53 个单元测试全部通过
+- 56 个单元测试全部通过
+- 番茄钟时长修复（2026-11-29）：`_start()` 倒计时始终使用待机页手选 `_durationMin`，分类默认时长不再覆盖用户选择；新增 `focus_timer_duration_test`（3 例）。
 - release APK 已产出（分 ABI：arm64-v8a / armeabi-v7a / x86_64）
 - 专注计时三阶段 UI（2026-11-19）：待机倒计时/正计时切换；SopPickerSheet 固定「自由专注」入口；绑定/自由两套专注态与 4 步热切换（pauseForSwitch → 分段结算 → 选下一任务 → resumeAfterSwitch）；结束按 A/B/C 路由（A 确认或跳过当前段后聚合、B 静默聚合、C simpleMode 纯番茄结算）；暂停态可「继续专注」。
 - 看板极简卡片 + 手风琴 + 记录级编辑（2026-11-19）：`session_card.dart` 改为 StatefulWidget，仅保留日期/时段/总时长/聚合精力·舒适度 + SOP 序列胶囊（无记录为「自由专注」），`AnimatedSize` 展开执行记录明细，记录行独立点击回调；删除 `_CategoryBadge` / `_TagBadge` 与会话级标签展示；`board_screen.dart` 注入 `recordsBySessionId` / `sopTitleOf` / `onRecordTap` / `onFreeEdit`，新增 `_onRecordEdit` 复用 SettleSheet 并重建完整 `ExecutionRecord`（copyWith 无法把 note 置 null）；删除 `tag_filter_sheet.dart` 与标签筛选入口。
@@ -306,7 +307,7 @@ flutter build apk --release
 9. **注释与导航对齐**：页面注释已按实际二级页面 / 底部 Tab 修正。
 
 ### 测试与产物
-- 53 个单元测试全部通过：`models_test` 12、`store_test` 10、`v4_test` 6、`regression_test` 7、`category_sync_test` 4、`session_records_test` 6、`timer_modes_test` 8。
+- 56 个单元测试全部通过：`models_test` 12、`store_test` 10、`v4_test` 6、`regression_test` 7、`category_sync_test` 4、`session_records_test` 6、`timer_modes_test` 8、`focus_timer_duration_test` 3。
 - 版本：`version: 1.1.0+3`（versionName 1.1.0；分 ABI versionCode：armeabi-v7a 1003 / arm64-v8a 2003 / x86_64 4003）。
 - 2026-11-19 产出分 ABI release APK（release 沿用 debug 签名；`apksigner 36.0.0` 校验三包均 Verifies，仅启用 v2 方案，签名者 `CN=Android Debug`，证书 SHA-256 `3894110c06cc5a8d7d6ef4c786348581114032b0d4058df02310c3e9f03dbe31`）：
   - `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`（19,874,924 B，versionName 1.1.0 / versionCode 2003，手机首选）
